@@ -122,6 +122,20 @@ def main():
     assert CANDIDATES["B1"][1][3] >= inc_vec[3]  # C4 preserved
     # Duel gate: B1 is the sole dual-judge REPLACE.
     assert DUEL_REPLACE["B1"] and not DUEL_REPLACE["A1"] and not DUEL_REPLACE["H"]
+    # Tournament completeness: B1 also beats every non-duelled
+    # candidate on the sheet, so no untested rival is left standing.
+    # C1 loses at C2 (2 vs 3); A1 and H sheet-tie B1 but lost their
+    # duels 0/32 under both judges, so the duel gate eliminates them.
+    assert lexicographic_winner(CANDIDATES["B1"][1], CANDIDATES["C1"][1]) == "a"
+    assert lexicographic_winner(CANDIDATES["B1"][1], CANDIDATES["A1"][1]) == "tie"
+    assert lexicographic_winner(CANDIDATES["B1"][1], CANDIDATES["H"][1]) == "tie"
+    # Tie-break exposure: after playoff wins, smaller text wins.
+    # B1 (151 bytes) is shorter than both sheet-tied rivals A1
+    # (164 bytes) and H (160 bytes), so B1 also wins the byte
+    # tie-break against the only candidates it sheet-ties.
+    b1_bytes = len(CANDIDATES["B1"][0].encode("utf-8"))
+    assert b1_bytes < len(CANDIDATES["A1"][0].encode("utf-8"))
+    assert b1_bytes < len(CANDIDATES["H"][0].encode("utf-8"))
     # Family change: B1's mechanism (hardcoded demo users) is not
     # the incumbent's (double-click blame) -- decisive clause (a).
     line = CANDIDATES["B1"][0]
